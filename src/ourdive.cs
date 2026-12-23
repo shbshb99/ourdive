@@ -237,13 +237,25 @@ static partial class Dive
     }
 
     // ---- Before/after check: did the set of (type, name, value, state) in the window change
+    // In a browser, buttons outside the page (media control, extensions) come and go by themselves.
+    // Counting them as "changed" reported a dead button as pressed, so frame buttons are ignored when the window has a page.
+    static HashSet<string> SigOnce()
+    {
+        var win = AutomationElement.FromHandle(refsWin);
+        Func<Node, string> key = n => n.Type + "|" + n.Name + "|" + n.Value + "|" + n.State;
+        var page = win.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.AutomationIdProperty, "RootWebArea"));
+        if (page == null) return new HashSet<string>(Scan(win).Select(key));
+        var set = new HashSet<string>(Scan(win).Where(n => n.Type != "Button").Select(key));
+        set.UnionWith(Scan(page).Select(key));
+        return set;
+    }
     static HashSet<string> Sig()
     {
         if (refsWin == IntPtr.Zero) throw new Fail("read first");
         // Right after a press Chrome may be rebuilding its element tree and throw COMException: read again
         for (int i = 0; ; i++)
         {
-            try { return new HashSet<string>(Scan(AutomationElement.FromHandle(refsWin)).Select(n => n.Type + "|" + n.Name + "|" + n.Value + "|" + n.State)); }
+            try { return SigOnce(); }
             catch (COMException) { if (i >= 5) throw; }
             catch (ElementNotAvailableException) { if (i >= 5) throw; }
             Thread.Sleep(30);
