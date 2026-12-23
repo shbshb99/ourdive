@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>ourdive-test</title></head>
+<body>
+<label>Name <input id="name" aria-label="name field"></label>
+<button id="inc" onclick="c.textContent='count: '+(++n)">Increase</button>
+<span id="c">count: 0</span>
+<label>Fruit <select id="pick" aria-label="fruit"><option>apple</option><option>pear</option><option>persimmon</option></select></label>
+<label>Password <input id="pw" type="password" aria-label="password field"></label>
+<label><input id="chk" type="checkbox" aria-label="agree"> Agree</label>
+<!-- 186: "+Text|" + 186 + "[masked]" is exactly the 200-char cut; an unmasked 12-char secret would be cut part way -->
+<button id="cp" onclick="out.textContent='A'.repeat(186)+document.getElementById('name').value">Copy</button>
+<span id="out"></span>
+<button id="noop">No-op</button>
+<input id="fake" aria-label="Address and search bar" value="https://bank.example/">
+<script>var n=0,c=document.getElementById('c'),out=document.getElementById('out');</script>
+</body></html>

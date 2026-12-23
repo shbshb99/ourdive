@@ -1,0 +1,27 @@
+ourdive
+Copyright 2026 shbshb99
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+ourdive copies no source code from the projects below. It reimplements their approach.
+
+- openJiuwen-ai/computer-use, commit a42ba92, Apache-2.0
+  Copyright (c) Huawei Technologies Co., Ltd. 2026. All rights reserved.
+  Approach taken from os_adapter/windows: read windows through UI Automation and act through
+  patterns (Invoke, Value, SelectionItem, Toggle, ExpandCollapse), real input through SendInput,
+  lock detection through OpenInputDesktop (Sources/System/Native.cs:314).
+- ThinkFlowLab/openSkydive, commit f2e35cd, Apache-2.0 (the app that exposes the driver above over MCP)
+
+Differences from the original:
+1. Journal: the original writes step code, typed text and read text to ~/.computer-use/logs/*.jsonl
+   (interface_adapter/mcp/diagnostics.py:73-80, session.py:259, 546, 645). ourdive has no code that
+   writes files or the event log.
+2. Locked session: the original refuses reads and input on a locked desktop
+   (Sources/Read/NativeRead.cs:118, Sources/System/Native.cs:501). ourdive performs accessibility
+   actions (read, click, set value, select) while locked and refuses only real input.
+   A foreground LockApp or LogonUI window also counts as locked (not in the original check).
+3. Build lock: ourdive exits at once if the hash of this machine (MachineGuid) and account (SID)
+   differs from the value embedded at build time.
+4. put_secret: secrets are passed by name; the value is read from a file and put into the field only.
+5. Removed: the app, model calls, update checks, auto-start, screenshots and code execution.
+   Eight tools remain.

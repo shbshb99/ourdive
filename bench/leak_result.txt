@@ -1,0 +1,19 @@
+(output of bench\leak.ps1 on the build before the hardening pass, screen locked; at that time the test Chrome profile was a fixed folder outside the temp folder)
+locked: True
+html set_value failed=False
+html click failed=False
+html read back failed=False
+real_click failed=True(locked)
+real_type failed=True(locked)
+Character Map set_value failed=False
+Character Map read back failed=False
+ourdive process connections and open ports: 0
+file watcher overflows (missed events): 0
+temp folder : changed paths 326 (files still present 78), files holding the marker 1
+   (1 of these is the control file, which shows the search works; it is included in the count)
+test Chrome profile (Chrome's own) : changed paths 160 (files still present 85), files holding the marker 0
+repository : changed paths 0 (files still present 0), files holding the marker 0
+user folder (other) : changed paths 28 (files still present 13), files holding the marker 0
+C:\Windows\Temp : changed paths 0 (files still present 0), files holding the marker 0
+rest of C: : changed paths 64 (files still present 34), files holding the marker 0
+event log (Application, System) entries with the marker: 0

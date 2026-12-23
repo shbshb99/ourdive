@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="330" viewBox="0 0 760 330" font-family="Segoe UI, Arial, sans-serif" font-size="13">
+  <title>How ourdive works</title>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+  </defs>
+  <rect width="760" height="330" fill="#fff"/>
+
+  <!-- Claude Code -->
+  <rect x="20" y="120" width="140" height="70" rx="6" fill="#f2f2f2" stroke="#444"/>
+  <text x="90" y="150" text-anchor="middle" font-weight="bold">Claude Code</text>
+  <text x="90" y="170" text-anchor="middle" fill="#555">MCP client</text>
+
+  <line x1="160" y1="155" x2="250" y2="155" stroke="#444" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text x="205" y="145" text-anchor="middle" fill="#555" font-size="12">stdio</text>
+  <text x="205" y="173" text-anchor="middle" fill="#555" font-size="12">JSON-RPC</text>
+
+  <!-- ourdive -->
+  <rect x="250" y="40" width="220" height="250" rx="6" fill="#f7f7f7" stroke="#444"/>
+  <text x="360" y="64" text-anchor="middle" font-weight="bold">ourdive.exe</text>
+  <text x="360" y="84" text-anchor="middle" fill="#555" font-size="12">exits unless this PC + account</text>
+  <text x="270" y="118">windows, read</text>
+  <text x="270" y="138">click, set_value, select</text>
+  <text x="270" y="158">put_secret</text>
+  <text x="270" y="198">real_click, real_type</text>
+  <text x="270" y="218" fill="#555" font-size="12">lock check first</text>
+  <text x="270" y="258" fill="#555" font-size="12">no file, log or network writes</text>
+  <text x="270" y="276" fill="#555" font-size="12">secrets shown as [masked]</text>
+
+  <!-- secret file -->
+  <rect x="510" y="8" width="230" height="50" rx="6" fill="#fff" stroke="#888" stroke-dasharray="4 3"/>
+  <text x="625" y="29" text-anchor="middle">&lt;name&gt;.txt (read only)</text>
+  <text x="625" y="47" text-anchor="middle" fill="#555" font-size="12">value + host: or exe: target</text>
+  <line x1="510" y1="40" x2="420" y2="150" stroke="#888" stroke-dasharray="4 3" marker-end="url(#a)"/>
+
+  <!-- UIA path -->
+  <rect x="540" y="100" width="200" height="60" rx="6" fill="#eef5ee" stroke="#3a7a3a"/>
+  <text x="640" y="125" text-anchor="middle" font-weight="bold">UI Automation</text>
+  <text x="640" y="145" text-anchor="middle" fill="#3a7a3a" font-size="12">works while locked</text>
+  <line x1="470" y1="135" x2="540" y2="130" stroke="#444" marker-end="url(#a)"/>
+
+  <!-- SendInput path -->
+  <rect x="540" y="180" width="200" height="60" rx="6" fill="#f8eeee" stroke="#9a3a3a"/>
+  <text x="640" y="205" text-anchor="middle" font-weight="bold">SendInput</text>
+  <text x="640" y="225" text-anchor="middle" fill="#9a3a3a" font-size="12">refused while locked</text>
+  <line x1="470" y1="205" x2="540" y2="210" stroke="#444" marker-end="url(#a)"/>
+
+  <text x="640" y="275" text-anchor="middle" fill="#555" font-size="12">target: desktop apps (Chrome, Win32 …)</text>
+  <text x="640" y="293" text-anchor="middle" fill="#555" font-size="12">each action is read back to confirm</text>
+</svg>
