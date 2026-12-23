@@ -137,6 +137,7 @@ static partial class Dive
             T("put_secret", "Takes only a secret name, reads <name>.txt from the secret folder (first line the value, second line 'host: address' or 'exe: program name'), and puts it in the field only if the field belongs to that address (https) or program. Returns only the length. The value is shown as [masked] in everything returned afterwards.", "ref:string:req", "name:string:req"),
             T("real_click", "Real mouse click at the center of the element. If the screen is locked: 'locked: cannot do this'.", "ref:string:req"),
             T("real_type", "Real keystrokes into the focused field. If the screen is locked: 'locked: cannot do this'.", "text:string:req"),
+            T("key", "Send one key to the last window read (hwnd) as window messages (PostMessage). name is only Enter, Home, End, Up, Down, Tab or Esc (no characters). With ref, focus moves to that element first (if focus cannot be moved, nothing is sent). Works while locked. It only sends, so check the result with read.", "hwnd:integer:req", "name:string:req", "ref:string"),
         };
     }
     static string S(Dictionary<string, object> a, string k)
@@ -161,6 +162,7 @@ static partial class Dive
             case "put_secret": return PutSecret(Ref(a), S(a, "name"));
             case "real_click": return RealClick(Ref(a));
             case "real_type": return RealType(S(a, "text"));
+            case "key": return SendKey(new IntPtr(Convert.ToInt64(S(a, "hwnd"))), S(a, "name"), a.ContainsKey("ref") ? Ref(a) : null);
             default: throw new Fail("no such tool: " + name);
         }
     }
@@ -221,7 +223,14 @@ static partial class Dive
         var root = AutomationElement.FromHandle(h);
         refs.Clear(); refsWin = h;
         var sb = new StringBuilder(); int k = 0;
-        foreach (var n in Scan(root))
+        List<Node> nodes;
+        for (int i = 0; ; i++)   // COMException while the page is changing: read again
+        {
+            try { nodes = Scan(root); break; }
+            catch (COMException) { if (i >= 5) throw; }
+            Thread.Sleep(100);
+        }
+        foreach (var n in nodes)
         {
             if (n.Name.Length == 0 && string.IsNullOrEmpty(n.Value) && n.Id.Length == 0 && n.State.Length == 0 && !n.Pw) continue;
             if (k >= max) { sb.Append("… cut at max ").Append(max).Append('\n'); break; }
@@ -518,6 +527,26 @@ static partial class Dive
         if (vp == null || f.Current.IsPassword) return "sent (" + text.Length + " chars), could not read the focused field to confirm";
         if (!Poll(() => (vp.Current.Value ?? "").Contains(text), 1500)) throw new Fail("sent, but the text does not show in the focused field");
         return "typed, confirmed in the focused field (" + text.Length + " chars)";
+    }
+
+    // ---- Key: post WM_KEYDOWN/WM_KEYUP straight to the window. Not real input, so it gets through while locked. No character keys
+    static readonly Dictionary<string, int[]> KeyMap = new Dictionary<string, int[]>(StringComparer.OrdinalIgnoreCase) {
+        { "Enter", new[] { 13, 0x1C } }, { "Home", new[] { 36, 0x147 } }, { "End", new[] { 35, 0x14F } },
+        { "Up", new[] { 38, 0x148 } }, { "Down", new[] { 40, 0x150 } }, { "Tab", new[] { 9, 0x0F } }, { "Esc", new[] { 27, 0x01 } } };
+    static string SendKey(IntPtr h, string name, AutomationElement focus)
+    {
+        int[] k;
+        if (!KeyMap.TryGetValue(name, out k)) throw new Fail("cannot send that key: only Enter, Home, End, Up, Down, Tab, Esc");
+        if (refsWin == IntPtr.Zero || h != refsWin) throw new Fail("hwnd is not the last window read: read that window first");
+        if (focus != null && !focus.Current.HasKeyboardFocus)
+        {
+            focus.SetFocus();
+            if (!Poll(() => focus.Current.HasKeyboardFocus, 1000)) throw new Fail("could not move focus: not sent");
+        }
+        long scan = (long)k[1] << 16;
+        if (!PostMessage(h, 0x0100, new IntPtr(k[0]), new IntPtr(1 | scan)) || !PostMessage(h, 0x0101, new IntPtr(k[0]), new IntPtr(0xC0000001L | scan)))
+            throw new Fail("could not post to the window (PostMessage failed)");
+        return "sent " + name + (focus != null ? " (after moving focus)" : "");
     }
 
     // ---- Win32

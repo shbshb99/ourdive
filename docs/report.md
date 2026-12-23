@@ -12,7 +12,7 @@ Computer-use agents usually assume an unlocked, interactive desktop. We built ou
 
 Computer-use agents operate graphical interfaces for a person [zhang2024guisurvey; xie2024osworld; bonatti2024waa]. On Windows, UIA exposes controls as a tree with patterns such as Invoke and Value [zhang2024ufo; zhang2025ufo2]. Hybrid interfaces combine code, accessibility and vision [wang2026hcu].
 
-Our use case was plain: keep routine desktop work going after the person locks the screen and leaves. The driver we started from, openJiuwen computer-use [openjiuwen_cu] as used by openSkydive [openskydive], refuses observation and input when the desktop is not interactive. We wanted to know which operations actually need the interactive desktop.
+Our use case was plain: keep routine desktop work going after the person locks the screen and leaves. The driver we started from, openJiuwen computer-use [openjiuwen_cu] as used by openSkydive [openskydive], refuses observation and input when the desktop is not interactive. We wanted to know which operations actually need the interactive desktop. We also offered that driver a fix that lets a host turn its session journal off (https://github.com/openJiuwen-ai/computer-use/pull/178, not merged at the time of writing).
 
 A second concern was what the agent leaves on disk. That driver writes a session journal, and downstream users have reported that typed text ends up there in plain text [openskydive_issue43; openskydive_pr280]. Prior work studies privacy in agent transcripts and exported traces [xia2026slotguard; xu2026evidence; anne2026redaction] and leakage through MCP servers [yan2026mcpleak]. Our case is narrower: a local file on the user's own disk.
 
@@ -25,11 +25,13 @@ A second concern was what the agent leaves on disk. That driver writes a session
 
 ## 3. System
 
-ourdive is one C# file built with the `csc.exe` that ships with .NET Framework 4. It speaks MCP over stdio and offers eight tools: `windows`, `read`, `click`, `set_value`, `select`, `put_secret`, `real_click`, `real_type`.
+ourdive is one C# file built with the `csc.exe` that ships with .NET Framework 4. It speaks MCP over stdio and offers nine tools: `windows`, `read`, `click`, `set_value`, `select`, `put_secret`, `real_click`, `real_type`, `key`.
 
 - Reads and actions use managed UIA (UIAutomationClient).
 - `click` compares window state before and after and returns what changed. `set_value` and `select` read the value back.
 - `real_click` and `real_type` use real input and run only when the session is not locked and the target window is in front.
+- `key` posts WM_KEYDOWN and WM_KEYUP for one of seven named keys (no characters) to the last window read, after moving focus to a given element. It is not real input, so it is not refused while locked.
+- `read` retries the tree scan up to 5 times on COMException.
 - Lock test: the input desktop must be named "Default", and the foreground window must not belong to LockApp or LogonUI.
 - The source has no code that writes files, opens sockets, writes the registry or writes the event log. The only file read is the secret file in `put_secret`.
 - The exe is bound at build time to a hash of the machine GUID and the account SID.
@@ -113,6 +115,14 @@ Limits: only drive C: was watched. Files that were created and deleted during th
 
 We did not run the original driver, so we have no measured count for it. From its source, its MCP session journal (`interface_adapter/mcp/diagnostics.py`, `session.py`) records each step's code, which contains typed text. We expect at least one journal file to hold the marker, but that is a reading of the code, not a measurement. **Not measured.**
 
+### 5.4 Use in a daily task
+
+ourdive took over list reading in a daily automation that checks a booking site. On the same screen, the previous script and ourdive alternated, 10 reads each. All 10 pairs matched. Median time went from 19.2 s to 12.2 s. Reading a table on the same site was slower with ourdive (median 16.0 s to 26.3 s): it reads the whole window each time the table changes, while the previous script looks up one field. Table reading stays on the previous script. During these runs `read` failed twice with COMException while Chrome redrew the table, which led to the retry in Section 3. These were 10 alternating runs on one site. The screen lock state during these runs was not recorded.
+
+### 5.5 Test suite on an unlocked screen
+
+The test suite also passed on an unlocked screen: 36 checks before `key` was added, 41 after (the 42nd runs only at the lock screen). That run found a weak spot. Chrome adds buttons to its frame by itself (for example a media control), and `click` counted one as a change, so a press that did nothing was reported as done. When the window has a web page, `click` now leaves browser-frame buttons out of the before/after comparison. The suite does not cover `real_click` or `real_type` succeeding on an unlocked screen, and no timing in this report was taken unlocked.
+
 ## 6. Discussion
 
 **Which refusals are needed.** On this PC, while locked, UIA reads and the Invoke and Value patterns worked, and real keyboard input went to the lock screen. A driver could refuse only the real-input and capture routes instead of every operation. Capture was not measured, so it stays on the refuse side for now.
@@ -123,7 +133,7 @@ We did not run the original driver, so we have no measured count for it. From it
 
 ## 7. Limits
 
-- One PC, one OS install, two applications, locked condition only.
+- One PC, one OS install, two applications. Timings in the locked condition only; the test suite also ran unlocked (5.5).
 - The PC was busy with other work; load was not controlled.
 - No unlocked baseline, so we cannot say how much of the 2 s pattern-call time comes from the lock.
 - Background load not recorded; hardware and OS build were noted after the runs.

@@ -41,7 +41,7 @@ Optional self-test. It needs PowerShell 7 (`pwsh`), Python on PATH and Chrome in
 pwsh -NoProfile -File .\test\test.ps1
 ```
 
-The suite has 37 checks and ends with `failed 0`. One of them runs only while the lock screen is in front, so an unlocked run shows 36.
+The suite has 42 checks and ends with `failed 0`. One of them runs only while the lock screen is in front, so an unlocked run shows 41.
 
 ## Tools
 
@@ -55,6 +55,7 @@ The suite has 37 checks and ends with `failed 0`. One of them runs only while th
 | `put_secret` | Take a secret name, read `<name>.txt` from the secret folder, put it in a field. Returns only the length | works |
 | `real_click` | Real mouse click, only if the window under the point is the one that was read | refuses: "locked: cannot do this" |
 | `real_type` | Real keystrokes, only if the foreground window is the one that was read | refuses: "locked: cannot do this" |
+| `key` | Send one key (Enter, Home, End, Up, Down, Tab, Esc) to the last window read, as window messages (PostMessage). No characters. With `ref`, focus moves there first, and nothing is sent if it cannot. It only sends, so `read` again to see the result | works |
 
 Secret files hold the value on the first line and, on the second line, where it may be used: `host: example.org` or `exe: program.exe`. Without that second line the secret is not put. For `host`, ourdive finds the address bar in the browser frame, outside the page, so a page cannot fake it, and the field's page must be https on that host or a subdomain (http only for localhost). For `exe`, the field must belong to that program. Secrets shorter than 4 characters are refused. Once a secret has been put, every later tool result shows it as `[masked]`.
 
@@ -89,6 +90,12 @@ Read these numbers with the limits in mind:
 - The original driver that ourdive is modeled on was not run on this PC. Nothing here measures it.
 - This table was measured before a hardening pass. The hardened build was measured again with 10 runs per operation; the medians were close to the ones above.
 
+## Real use
+
+I gave ourdive the list reading in a daily automation that checks a booking site. On the same screen, my old script and ourdive took turns, 10 reads each, and all 10 pairs matched. The median time went from 19.2 s to 12.2 s. Reading a table on the same site got slower (median 16.0 s to 26.3 s), because ourdive reads the whole window each time the table changes while the old script looks up one field. That part stays on the old script.
+
+During those runs `read` failed twice with a COMException while Chrome was redrawing the table. `read` now tries again, up to 5 times.
+
 ## Safety
 
 ourdive lets an agent act on a machine that nobody is watching. That is why it exists, and it is also the main risk.
@@ -112,7 +119,9 @@ An early build did not notice the lock screen. `real_type` sent test text into t
 - When a locked session makes a classic Win32 button throw, ourdive waits 1 s for the window to change and, only if nothing changed, sends `BM_CLICK` to that button. If the first press lands more than 1 s late, the button is pressed twice. The tool result says when `BM_CLICK` was sent.
 - Choosing an item in a classic Win32 ComboBox sometimes fails while locked. ourdive reports it as a failure.
 - Apps that do not expose accessibility (games, some canvas apps) cannot be read. Start Chrome with `--force-renderer-accessibility`.
-- `real_click` and `real_type` on an unlocked screen were not tested. The screen was locked for every test run.
+- The test suite has also passed on an unlocked screen: 36 checks before `key` was added, 41 after. That run found a weak spot. Chrome adds buttons to its frame by itself (a media control, for example), and `click` counted such a button as a change, so a press that did nothing looked successful. When the window has a web page, `click` now ignores buttons in the browser frame.
+- `real_click` and `real_type` succeeding on an unlocked screen is not covered. The suite checks only that they refuse while locked. Timings were measured only on a locked screen.
+- `key` works only when the window passes the key on to the focused element, as Chrome does. `read` again to see whether it landed.
 - "No files written" was checked by watching drive C: during a test run and searching every changed file for a random marker: 0 files held it, apart from one control file written on purpose. Files created and deleted during the run could not be inspected, so that part rests on the source code, which has no file, socket, registry-write or event-log code.
 
 ## Relation to the original
@@ -130,6 +139,8 @@ What is different:
 4. Build lock to one machine and one account.
 5. `put_secret`.
 6. Removed: screenshots, code execution, the app, model calls, update checks, auto-start.
+
+I offered the original a fix that lets a host turn the session journal off: https://github.com/openJiuwen-ai/computer-use/pull/178 (not merged yet).
 
 See `NOTICE`.
 

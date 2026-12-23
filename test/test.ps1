@@ -46,7 +46,7 @@ try {
     Check 'a line of null does not kill it' ($pe -match 'parse error' -and -not $p.HasExited) "$pe exited=$($p.HasExited)"
     $tl = Call $p 'tools/list'
     $names = @($tl.result.tools | ForEach-Object name)
-    Check '8 tools' ($names.Count -eq 8) ($names -join ',')
+    Check '9 tools' ($names.Count -eq 9) ($names -join ',')
 
     $h = Find-Hwnd $p 'ourdive-test'
     Check 'test window found' $h
@@ -99,6 +99,19 @@ try {
     $x = Tool $p 'click' @{ ref = (Ref $r3 'Button "No-op"') }
     Check 'click: no change says do not just press again' ($x.err -and $x.text -match 'It may already have been pressed: read to check before pressing again') $x.text
 
+    # key: move focus, then send the key as window messages (Home and Down work on a closed list box)
+    $kr = Tool $p 'read' @{ hwnd = $h }
+    $kh = Tool $p 'key' @{ hwnd = $h; name = 'Home'; ref = (Ref $kr 'ComboBox') }
+    Start-Sleep -Milliseconds 300
+    Check 'key: move focus, Home' (-not $kh.err -and (Tool $p 'read' @{ hwnd = $h }).text -match 'ComboBox "fruit"[^\n]*= "apple"') $kh.text
+    $kd = Tool $p 'key' @{ hwnd = $h; name = 'down' }; $null = Tool $p 'key' @{ hwnd = $h; name = 'Down' }
+    Start-Sleep -Milliseconds 300
+    Check 'key: Down twice (name not case sensitive)' (-not $kd.err -and (Tool $p 'read' @{ hwnd = $h }).text -match 'ComboBox "fruit"[^\n]*= "persimmon"') $kd.text
+    $kx = Tool $p 'key' @{ hwnd = $h; name = 'a' }
+    Check 'key: character key refused' ($kx.err -and $kx.text -match 'cannot send that key') $kx.text
+    $kw = Tool $p 'key' @{ hwnd = 12345; name = 'Enter' }
+    Check 'key: refused if not the window read' ($kw.err -and $kw.text -match 'last window read') $kw.text
+
     $null = Call $lk 'initialize' @{ protocolVersion = '2025-06-18' }
     $null = Tool $lk 'read' @{ hwnd = $h }
     $rl = Tool $lk 'read' @{ hwnd = $h }
@@ -108,6 +121,8 @@ try {
     Check 'real_type: locked gives "locked"' ($rt.err -and $rt.text -match 'locked: cannot do this') $rt.text
     $cl = Tool $lk 'click' @{ ref = (Ref $rl 'Button "Increase"') }
     Check 'click: works while locked' (-not $cl.err) $cl.text
+    $kl = Tool $lk 'key' @{ hwnd = $h; name = 'Home'; ref = (Ref $rl 'ComboBox') }
+    Check 'key: works while locked' (-not $kl.err) $kl.text
 
     # Classic app is Character Map: Notepad restores the user's own tabs, so it cannot be used for tests
     $np = Start-Process C:\Windows\System32\charmap.exe -PassThru
