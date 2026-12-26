@@ -137,7 +137,7 @@ static partial class Dive
             T("put_secret", "Takes only a secret name, reads <name>.txt from the secret folder (first line the value, second line 'host: address' or 'exe: program name'), and puts it in the field only if the field belongs to that address (https) or program. Returns only the length. The value is shown as [masked] in everything returned afterwards.", "ref:string:req", "name:string:req"),
             T("real_click", "Real mouse click at the center of the element. If the screen is locked: 'locked: cannot do this'.", "ref:string:req"),
             T("real_type", "Real keystrokes into the focused field. If the screen is locked: 'locked: cannot do this'.", "text:string:req"),
-            T("key", "Send one key to the last window read (hwnd) as window messages (PostMessage). name is only Enter, Home, End, Up, Down, Tab or Esc (no characters). With ref, focus moves to that element first (if focus cannot be moved, nothing is sent). Works while locked. It only sends, so check the result with read.", "hwnd:integer:req", "name:string:req", "ref:string"),
+            T("key", "Send one key to the last window read (hwnd) as window messages (PostMessage). name is only Enter, Home, End, Up, Down, Tab or Esc (no characters). With ref, focus moves to that element first (if focus cannot be moved, nothing is sent). Not refused while locked, but tested only with a simulated lock. It only sends, so check the result with read.", "hwnd:integer:req", "name:string:req", "ref:string"),
         };
     }
     static string S(Dictionary<string, object> a, string k)
@@ -529,7 +529,7 @@ static partial class Dive
         return "typed, confirmed in the focused field (" + text.Length + " chars)";
     }
 
-    // ---- Key: post WM_KEYDOWN/WM_KEYUP straight to the window. Not real input, so it gets through while locked. No character keys
+    // ---- Key: post WM_KEYDOWN/WM_KEYUP straight to the window. Not real input, so it is not refused while locked. No character keys
     static readonly Dictionary<string, int[]> KeyMap = new Dictionary<string, int[]>(StringComparer.OrdinalIgnoreCase) {
         { "Enter", new[] { 13, 0x1C } }, { "Home", new[] { 36, 0x147 } }, { "End", new[] { 35, 0x14F } },
         { "Up", new[] { 38, 0x148 } }, { "Down", new[] { 40, 0x150 } }, { "Tab", new[] { 9, 0x0F } }, { "Esc", new[] { 27, 0x01 } } };

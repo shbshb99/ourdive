@@ -61,7 +61,7 @@ pwsh -NoProfile -File .\test\test.ps1
 | `put_secret` | 비밀값 이름을 받아 비밀값 폴더의 `<이름>.txt` 를 칸에 넣음. 돌려주는 건 길이뿐 | 됨 |
 | `real_click` | 진짜 마우스 클릭. 그 자리 맨 위 창이 읽은 창일 때만 누름 | 거절("locked: cannot do this") |
 | `real_type` | 진짜 키보드 입력. 맨 앞 창이 읽은 창일 때만 침 | 거절("locked: cannot do this") |
-| `key` | 마지막으로 읽은 창에 키 하나(Enter·Home·End·Up·Down·Tab·Esc)를 창 메시지(PostMessage)로 보냄. 글자는 못 보냄. `ref` 를 주면 그 요소로 초점부터 옮기고, 못 옮기면 안 보냄. 보내기만 하니 결과는 `read` 로 다시 봄 | 됨 |
+| `key` | 마지막으로 읽은 창에 키 하나(Enter·Home·End·Up·Down·Tab·Esc)를 창 메시지(PostMessage)로 보냄. 글자는 못 보냄. `ref` 를 주면 그 요소로 초점부터 옮기고, 못 옮기면 안 보냄. 보내기만 하니 결과는 `read` 로 다시 봄 | 거절 안 함. 잠김을 흉내 낸 시험만 해 봄 |
 
 비밀값 파일 첫 줄에는 값을, 둘째 줄에는 쓸 수 있는 곳을 적습니다. `host: example.org` 나 `exe: program.exe` 꼴입니다. 둘째 줄이 없으면 넣지 않습니다. `host` 라면 주소창을 페이지 안이 아니라 브라우저 틀에서 찾으므로, 페이지가 가짜 주소창으로 속일 수 없습니다. 칸이 든 페이지는 그 호스트(하위 주소 포함)의 https 여야 합니다(localhost 만 http 허용). `exe` 라면 칸이 그 프로그램 것이어야 합니다. 4자보다 짧은 비밀값은 거절합니다. 한 번 넣은 비밀값은 그 뒤 도구가 돌려주는 모든 글에서 `[masked]` 로 가립니다.
 

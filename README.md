@@ -61,7 +61,7 @@ The suite has 42 checks and ends with `failed 0`. One of them runs only while th
 | `put_secret` | Take a secret name, read `<name>.txt` from the secret folder, put it in a field. Returns only the length | works |
 | `real_click` | Real mouse click, only if the window under the point is the one that was read | refuses: "locked: cannot do this" |
 | `real_type` | Real keystrokes, only if the foreground window is the one that was read | refuses: "locked: cannot do this" |
-| `key` | Send one key (Enter, Home, End, Up, Down, Tab, Esc) to the last window read, as window messages (PostMessage). No characters. With `ref`, focus moves there first, and nothing is sent if it cannot. It only sends, so `read` again to see the result | works |
+| `key` | Send one key (Enter, Home, End, Up, Down, Tab, Esc) to the last window read, as window messages (PostMessage). No characters. With `ref`, focus moves there first, and nothing is sent if it cannot. It only sends, so `read` again to see the result | not refused; tested only with a simulated lock |
 
 Secret files hold the value on the first line and, on the second line, where it may be used: `host: example.org` or `exe: program.exe`. Without that second line the secret is not put. For `host`, ourdive finds the address bar in the browser frame, outside the page, so a page cannot fake it, and the field's page must be https on that host or a subdomain (http only for localhost). For `exe`, the field must belong to that program. Secrets shorter than 4 characters are refused. Once a secret has been put, every later tool result shows it as `[masked]`.
 

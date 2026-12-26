@@ -122,7 +122,7 @@ try {
     $cl = Tool $lk 'click' @{ ref = (Ref $rl 'Button "Increase"') }
     Check 'click: works while locked' (-not $cl.err) $cl.text
     $kl = Tool $lk 'key' @{ hwnd = $h; name = 'Home'; ref = (Ref $rl 'ComboBox') }
-    Check 'key: works while locked' (-not $kl.err) $kl.text
+    Check 'key: not refused while locked (simulated)' (-not $kl.err) $kl.text
 
     # Classic app is Character Map: Notepad restores the user's own tabs, so it cannot be used for tests
     $np = Start-Process C:\Windows\System32\charmap.exe -PassThru
