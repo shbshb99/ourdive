@@ -26,14 +26,14 @@ git clone https://github.com/shbshb99/ourdive.git
 cd ourdive
 powershell -ExecutionPolicy Bypass -File .\build.ps1   # makes bin\ourdive.exe
 .\bin\ourdive.exe --check         # prints: owner ok, locked=False
-claude mcp add ourdive -- C:\path\to\ourdive\bin\ourdive.exe
+claude mcp add --scope user ourdive -- "$PWD\bin\ourdive.exe"
 ```
 
 By default Windows refuses to run `.\build.ps1` directly. `-ExecutionPolicy Bypass` allows it for this one run and changes no setting.
 
 `build.ps1` writes a hash of this machine (MachineGuid) and your Windows account (SID) into the exe. The exe exits with code 3 on any other machine or account. Build it on the machine and account where it will run.
 
-Secrets for `put_secret` live in `%LOCALAPPDATA%\ourdive\secrets` unless `OURDIVE_SECRET_DIR` is set (`claude mcp add ourdive -e OURDIVE_SECRET_DIR=C:\path\to\secrets -- ...`).
+Secrets for `put_secret` live in `%LOCALAPPDATA%\ourdive\secrets` unless `OURDIVE_SECRET_DIR` is set (`claude mcp add --scope user ourdive -e OURDIVE_SECRET_DIR=C:\path\to\secrets -- ...`). If ourdive is already added, run `claude mcp remove ourdive` first.
 
 Optional self-test. It needs PowerShell 7 (`pwsh`), Python on PATH and Chrome in its default folder. It opens Chrome with its own profile in the temp folder, Character Map and a Python http server on 127.0.0.1:8734, and closes only those at the end. Test 1 needs a build made for someone else:
 
