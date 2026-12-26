@@ -29,6 +29,10 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1   # bin\ourdive.exe 생성
 claude mcp add --scope user ourdive -- "$PWD\bin\ourdive.exe"
 ```
 
+이제 문자표(`charmap`)를 열고, 아무 폴더에서나 클로드 코드를 새로 켜서 이렇게 시켜 보세요.
+
+> 문자표가 열려 있어. ourdive 로 그 창을 읽고 글 칸에 hello 를 넣은 다음, 칸에 뭐라고 적혀 있는지 알려 줘.
+
 윈도우는 처음 상태에서 `.\build.ps1` 을 바로 못 돌리게 막습니다. `-ExecutionPolicy Bypass` 는 이번 한 번만 풀어 주고 설정은 그대로 둡니다.
 
 `build.ps1` 은 이 PC(MachineGuid)와 지금 윈도우 계정(SID)의 해시를 실행 파일에 넣습니다. 다른 PC 나 다른 계정에서 켜면 코드 3으로 바로 끝납니다. 그러니 실제로 쓸 PC, 쓸 계정에서 빌드하세요.

@@ -29,6 +29,10 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1   # makes bin\ourdive.exe
 claude mcp add --scope user ourdive -- "$PWD\bin\ourdive.exe"
 ```
 
+Then open Character Map (`charmap`), start a new Claude Code session in any folder and ask:
+
+> Character Map is open. Use ourdive to read that window, put hello in its text box, and tell me what the box says now.
+
 By default Windows refuses to run `.\build.ps1` directly. `-ExecutionPolicy Bypass` allows it for this one run and changes no setting.
 
 `build.ps1` writes a hash of this machine (MachineGuid) and your Windows account (SID) into the exe. The exe exits with code 3 on any other machine or account. Build it on the machine and account where it will run.
