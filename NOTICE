@@ -24,4 +24,4 @@ Differences from the original:
    differs from the value embedded at build time.
 4. put_secret: secrets are passed by name; the value is read from a file and put into the field only.
 5. Removed: the app, model calls, update checks, auto-start, screenshots and code execution.
-   Eight tools remain.
+   Nine tools remain.

@@ -4,7 +4,7 @@
 
 ourdive is a small Windows MCP server for Claude Code. It reads and operates desktop windows through UI Automation (the Windows accessibility API), and it keeps working while the screen is locked.
 
-It is one C# file, one exe, and eight tools. It writes nothing to files or to the event log.
+It is one C# file, one exe, and nine tools. It writes nothing to files or to the event log.
 
 ![How ourdive works](docs/how-it-works.svg)
 
