@@ -19,15 +19,17 @@ ourdive does the opposite on both points. UI Automation reads and control-patter
 
 ## Try it in two minutes
 
-You need Windows 10 or 11 and Claude Code. Nothing else to install: the build uses `csc.exe` from the .NET Framework 4 that ships with Windows.
+You need Windows 10 or 11, Git and Claude Code. Nothing else to install: the build uses `csc.exe` from the .NET Framework 4 that ships with Windows.
 
 ```powershell
 git clone https://github.com/shbshb99/ourdive.git
 cd ourdive
-.\build.ps1                       # makes bin\ourdive.exe
+powershell -ExecutionPolicy Bypass -File .\build.ps1   # makes bin\ourdive.exe
 .\bin\ourdive.exe --check         # prints: owner ok, locked=False
 claude mcp add ourdive -- C:\path\to\ourdive\bin\ourdive.exe
 ```
+
+By default Windows refuses to run `.\build.ps1` directly. `-ExecutionPolicy Bypass` allows it for this one run and changes no setting.
 
 `build.ps1` writes a hash of this machine (MachineGuid) and your Windows account (SID) into the exe. The exe exits with code 3 on any other machine or account. Build it on the machine and account where it will run.
 
@@ -36,7 +38,7 @@ Secrets for `put_secret` live in `%LOCALAPPDATA%\ourdive\secrets` unless `OURDIV
 Optional self-test. It needs PowerShell 7 (`pwsh`), Python on PATH and Chrome in its default folder. It opens Chrome with its own profile in the temp folder, Character Map and a Python http server on 127.0.0.1:8734, and closes only those at the end. Test 1 needs a build made for someone else:
 
 ```powershell
-.\build.ps1 -Hash ('0' * 64) -Out ourdive_wrong.exe
+powershell -ExecutionPolicy Bypass -File .\build.ps1 -Hash ('0' * 64) -Out ourdive_wrong.exe
 .\bin\ourdive.exe --selftest       # prints: selftest ok 17
 pwsh -NoProfile -File .\test\test.ps1
 ```

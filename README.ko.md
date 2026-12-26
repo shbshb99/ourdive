@@ -19,15 +19,17 @@ ourdive 는 두 가지를 거꾸로 합니다. 잠긴 화면에서도 접근성 
 
 ## 2분 안에 써 보기
 
-윈도우 10 또는 11과 클로드 코드만 있으면 됩니다. 따로 설치할 건 없습니다. 빌드는 윈도우에 기본으로 들어 있는 .NET Framework 4 의 `csc.exe` 로 합니다.
+윈도우 10 또는 11, Git, 클로드 코드만 있으면 됩니다. 따로 설치할 건 없습니다. 빌드는 윈도우에 기본으로 들어 있는 .NET Framework 4 의 `csc.exe` 로 합니다.
 
 ```powershell
 git clone https://github.com/shbshb99/ourdive.git
 cd ourdive
-.\build.ps1                       # bin\ourdive.exe 생성
+powershell -ExecutionPolicy Bypass -File .\build.ps1   # bin\ourdive.exe 생성
 .\bin\ourdive.exe --check         # owner ok, locked=False 출력
 claude mcp add ourdive -- C:\path\to\ourdive\bin\ourdive.exe
 ```
+
+윈도우는 처음 상태에서 `.\build.ps1` 을 바로 못 돌리게 막습니다. `-ExecutionPolicy Bypass` 는 이번 한 번만 풀어 주고 설정은 그대로 둡니다.
 
 `build.ps1` 은 이 PC(MachineGuid)와 지금 윈도우 계정(SID)의 해시를 실행 파일에 넣습니다. 다른 PC 나 다른 계정에서 켜면 코드 3으로 바로 끝납니다. 그러니 실제로 쓸 PC, 쓸 계정에서 빌드하세요.
 
@@ -36,7 +38,7 @@ claude mcp add ourdive -- C:\path\to\ourdive\bin\ourdive.exe
 자체 시험도 돌려 볼 수 있습니다. PowerShell 7(`pwsh`), PATH 에 잡힌 파이썬, 기본 폴더에 설치된 크롬이 있어야 합니다. 시험은 임시 폴더에 따로 만든 프로필로 크롬을 띄우고, 문자표와 127.0.0.1:8734 파이썬 http 서버도 띄웠다가 끝나면 그것들만 끕니다. 1번 시험에는 남의 것으로 만든 빌드가 필요합니다.
 
 ```powershell
-.\build.ps1 -Hash ('0' * 64) -Out ourdive_wrong.exe
+powershell -ExecutionPolicy Bypass -File .\build.ps1 -Hash ('0' * 64) -Out ourdive_wrong.exe
 .\bin\ourdive.exe --selftest       # selftest ok 17 출력
 pwsh -NoProfile -File .\test\test.ps1
 ```
