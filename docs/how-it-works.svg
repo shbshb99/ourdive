@@ -23,6 +23,7 @@
   <text x="270" y="118">windows, read</text>
   <text x="270" y="138">click, set_value, select</text>
   <text x="270" y="158">put_secret</text>
+  <text x="270" y="178">key (window messages)</text>
   <text x="270" y="198">real_click, real_type</text>
   <text x="270" y="218" fill="#555" font-size="12">lock check first</text>
   <text x="270" y="258" fill="#555" font-size="12">no file, log or network writes</text>
@@ -47,5 +48,5 @@
   <line x1="470" y1="205" x2="540" y2="210" stroke="#444" marker-end="url(#a)"/>
 
   <text x="640" y="275" text-anchor="middle" fill="#555" font-size="12">target: desktop apps (Chrome, Win32 …)</text>
-  <text x="640" y="293" text-anchor="middle" fill="#555" font-size="12">each action is read back to confirm</text>
+  <text x="640" y="293" text-anchor="middle" fill="#555" font-size="12">actions are read back, except key</text>
 </svg>
