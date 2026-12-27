@@ -126,7 +126,7 @@ An early build did not notice the lock screen. `real_type` sent test text into t
 - Choosing an item in a classic Win32 ComboBox sometimes fails while locked. ourdive reports it as a failure.
 - Apps that do not expose accessibility (games, some canvas apps) cannot be read. Start Chrome with `--force-renderer-accessibility`.
 - The test suite has also passed on an unlocked screen: 36 checks before `key` was added, 41 after. That run found a weak spot. Chrome adds buttons to its frame by itself (a media control, for example), and `click` counted such a button as a change, so a press that did nothing looked successful. When the window has a web page, `click` now ignores buttons in the browser frame.
-- `real_click` and `real_type` succeeding on an unlocked screen is not covered. The suite checks only that they refuse while locked. Timings were measured only on a locked screen.
+- `real_click` and `real_type` succeeding on an unlocked screen is not covered. The suite checks only that they refuse while locked. The timings in the table were taken only on a locked screen; whether the screen was locked was not recorded for the ones under Real use.
 - `key` works only when the window passes the key on to the focused element, as Chrome does. `read` again to see whether it landed.
 - "No files written" was checked by watching drive C: during a test run and searching every changed file for a random marker: 0 files held it, apart from one control file written on purpose. Files created and deleted during the run could not be inspected, so that part rests on the source code, which has no file, socket, registry-write or event-log code.
 
