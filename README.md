@@ -15,7 +15,7 @@ I wanted an agent to take over routine desktop work on my own PC, with nothing k
 - The open-source computer-use drivers I looked at refuse to act when the session is locked.
 - They keep local journals, and those journals can hold what the agent typed, passwords included.
 
-ourdive does the opposite on both points. UI Automation reads and control-pattern actions (Invoke, Value, Toggle, SelectionItem, ExpandCollapse) still work on a locked session, so ourdive uses them. Real mouse and keyboard input does not work there, so those two tools refuse and say why. Passwords go in through `put_secret`, which takes only the name of a secret, so the value never reaches the model or the conversation transcript.
+ourdive does the opposite on both points. UI Automation reads and control-pattern actions (Invoke, Value, Toggle, SelectionItem, ExpandCollapse) still work on a locked session, so ourdive uses them. Real keystrokes went to the Windows sign-in box instead of the target window, and real mouse clicks were not tried on a locked screen, so those two tools refuse and say why. Passwords go in through `put_secret`, which takes only the name of a secret, so the value never reaches the model or the conversation transcript.
 
 ## Try it in two minutes
 
